@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Login</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #111827;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            background: #1f2937;
+            padding: 35px;
+            border-radius: 15px;
+            width: 350px;
+            box-shadow: 0 10px 30px #0005;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px;
+            margin: 8px 0;
+            border: none;
+            border-radius: 7px;
+            background: #374151;
+            color: white;
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            margin-top: 15px;
+            border: none;
+            border-radius: 7px;
+            background: #2563eb;
+            color: white;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        .trocar {
+            text-align: center;
+            margin-top: 20px;
+            color: #60a5fa;
+            cursor: pointer;
+        }
+
+        #mensagem {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 14px;
+        }
+
+        .escondido {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- LOGIN -->
+    <div id="login">
+
+        <h1>Login</h1>
+
+        <input type="email" id="emailLogin"
+               placeholder="Seu e-mail">
+
+        <input type="password" id="senhaLogin"
+               placeholder="Sua senha">
+
+        <button onclick="fazerLogin()">Entrar</button>
+
+        <p class="trocar" onclick="mostrarCadastro()">
+            Não tem conta? Cadastre-se
+        </p>
+
+    </div>
+
+    <!-- CADASTRO -->
+    <div id="cadastro" class="escondido">
+
+        <h1>Cadastro</h1>
+
+        <input type="text" id="nome"
+               placeholder="Seu nome">
+
+        <input type="email" id="emailCadastro"
+               placeholder="Seu e-mail">
+
+        <input type="password" id="senhaCadastro"
+               placeholder="Sua senha">
+
+        <button onclick="cadastrar()">Cadastrar</button>
+
+        <p class="trocar" onclick="mostrarLogin()">
+            Já tem conta? Faça login
+        </p>
+
+    </div>
+
+    <p id="mensagem"></p>
+
+</div>
+
+<script>
+    function mostrarCadastro() {
+        document.getElementById("login").classList.add("escondido");
+        document.getElementById("cadastro").classList.remove("escondido");
+        document.getElementById("mensagem").innerText = "";
+    }
+
+    function mostrarLogin() {
+        document.getElementById("cadastro").classList.add("escondido");
+        document.getElementById("login").classList.remove("escondido");
+        document.getElementById("mensagem").innerText = "";
+    }
+
+    async function cadastrar() {
+
+        const usuario = {
+            nome: document.getElementById("nome").value,
+            email: document.getElementById("emailCadastro").value,
+            senha: document.getElementById("senhaCadastro").value
+        };
+
+        try {
+            const resposta = await fetch("/usuario/cadastro", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(usuario)
+            });
+
+            const resultado = await resposta.text();
+
+            document.getElementById("mensagem").innerText = resultado;
+
+            if (resposta.ok && resultado.includes("sucesso")) {
+                mostrarLogin();
+                document.getElementById("emailLogin").value = usuario.email;
+            }
+
+        } catch (erro) {
+            document.getElementById("mensagem").innerText =
+                "Erro ao conectar com o servidor!";
+        }
+    }
+
+    async function fazerLogin() {
+
+        const usuario = {
+            email: document.getElementById("emailLogin").value,
+            senha: document.getElementById("senhaLogin").value
+        };
+
+        try {
+            const resposta = await fetch("/usuario/login", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(usuario)
+            });
+
+            const resultado = await resposta.text();
+
+            document.getElementById("mensagem").innerText = resultado;
+
+        } catch (erro) {
+            document.getElementById("mensagem").innerText =
+                "Erro ao conectar com o servidor!";
+        }
+    }
+</script>
+
+</body>
+</html>
